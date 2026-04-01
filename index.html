@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8"/>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+
+<meta name="apple-mobile-web-app-title" content="NK Golf"/>
+
+<title>NK Golf League</title>
+
+<style>
+
+  :root {
+
+    --green:#2d6a4f;--green-light:#eaf3de;--green-text:#3b6d11;
+
+    --red-light:#fcebeb;--red-text:#a32d2d;
+
+    --amber-light:#faeeda;--amber-text:#854f0b;
+
+    --blue-light:#e6f1fb;--blue-text:#185fa5;
+
+    --gray:#f5f5f3;--border:#e0ddd6;--text:#1a1a18;--muted:#7a7870;
+
+    --radius:10px;--card-radius:14px;
+
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0ede6;color:var(--text);min-height:100vh;padding-bottom:80px;}
+
+  .top-bar{background:var(--green);color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;}
+
+  .top-bar h1{font-size:17px;font-weight:600;letter-spacing:0.2px;}
+
+  .top-bar .sync{font-size:11px;opacity:0.8;}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;}
+
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;font-size:10px;color:var(--muted);cursor:pointer;gap:3px;}
+
+  .nav-item.active{color:var(--green);}
+
+  .nav-icon{font-size:20px;line-height:1;}
+
+  .page{padding:12px;}
+
+  .card{background:#fff;border-radius:var(--card-radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+
+  .card-title{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--text);}
+
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px;}
+
+  select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);font-size:14px;background:#fff;color:var(--text);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7870' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+
+  .chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;}
+
+  .chip-back{background:var(--blue-light);color:var(--blue-text);}
+
+  .chip-front{background:var(--green-light);color:var(--green-text);}
+
+  .att-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--gray);}
+
+  .att-row:last-child{border-bottom:none;}
+
+  .att-name{font-size:14px;flex:1;}
+
+  .att-hcp{font-size:12px;color:var(--muted);}
+
+  .toggle{width:42px;height:24px;border-radius:12px;background:#ccc;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+
+  .toggle.on{background:var(--green);}
+
+  .toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:10px;background:#fff;top:2px;left:2px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+
+  .toggle.on::after{left:20px;}
+
+  .flight-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+
+  .flight-title{font-size:15px;font-weight:600;}
+
+  .flight-score{font-size:14px;font-weight:600;}
+
+  .score-table{width:100%;border-collapse:collapse;font-size:12px;}
+
+  .score-table th{background:var(--gray);padding:5px 3px;text-align:center;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border);}
+
+  .score-table th.lft{text-align:left;padding-left:6px;}
+
+  .score-table td{padding:4px 3px;text-align:center;border-bottom:1px solid var(--gray);}
+
+  .score-table td.lft{text-align:left;padding-left:6px;font-size:11px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .score-table tr:last-child td{border-bottom:none;}
+
+  .won-cell{background:var(--green-light);color:var(--green-text);font-weight:600;}
+
+  .lost-cell{background:var(--red-light);color:var(--red-text);}
+
+  .tied-cell{background:var(--amber-light);color:var(--amber-text);}
+
+  .score-input{width:34px;padding:3px 0;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;}
+
+  .score-input:focus{outline:none;border-color:var(--green);}
+
+  .stroke-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#e24b4a;vertical-align:super;margin-left:1px;}
+
+  .has-stroke{position:relative;}
+
+  .has-stroke::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#e24b4a;pointer-events:none;}
+
+  .summary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray);}
+
+  .summary-row:last-child{border-bottom:none;}
+
+  .summary-label{font-size:13px;color:var(--muted);}
+
+  .summary-pts{font-size:14px;font-weight:600;}
+
+  .total-row{background:var(--green-light);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+
+  .total-label{font-size:14px;font-weight:600;color:var(--green-text);}
+
+  .total-pts{font-size:20px;font-weight:700;}
+
+  .green{color:var(--green-text);} .red{color:var(--red-text);} .amber{color:var(--amber-text);}
+
+  .stand-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+
+  .stab{padding:6px 13px;border-radius:20px;border:1px solid var(--border);font-size:12px;cursor:pointer;background:#fff;color:var(--muted);}
+
+  .stab.active{background:var(--green);color:#fff;border-color:var(--green);font-weight:500;}
+
+  table.stand{width:100%;border-collapse:collapse;font-size:12px;}
+
+  table.stand th{background:var(--gray);padding:7px 6px;text-align:center;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;}
+
+  table.stand th.L{text-align:left;}
+
+  table.stand td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--gray);color:var(--text);}
+
+  table.stand td.L{text-align:left;}
+
+  table.stand tr:last-child td{border-bottom:none;}
+
+  .rank-g{color:#ba7517;font-weight:700;}
+
+  .rank-s{color:#888;font-weight:700;}
+
+  .rank-b{color:#8B5E3C;font-weight:700;}
+
+  .pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:var(--amber-light);color:var(--amber-text);font-weight:500;}
+
+  .sched-item{padding:10px 0;border-bottom:1px solid var(--gray);}
+
+  .sched-item:last-child{border-bottom:none;}
+
+  .sched-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+
+  .sched-teams{font-size:14px;font-weight:600;}
+
+  .sched-date{font-size:11px;color:var(--muted);}
+
+  .sched-pts{font-size:13px;}
+
+  .result-win{color:var(--green-text);font-weight:600;}
+
+  .result-loss{color:var(--red-text);}
+
+  .result-upcoming{color:var(--muted);font-size:12px;}
+
+  .loading{text-align:center;padding:40px;color:var(--muted);font-size:14px;}
+
+  .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;}
+
+  .sync-dot.ok{background:#4ade80;}
+
+  .sync-dot.pending{background:#fbbf24;}
+
+  .sync-dot.err{background:#f87171;}
+
+  .dropped-label{font-size:10px;color:var(--red-text);margin-left:6px;}
+
+  .section-divider{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px;}
+
+  .hcp-hist{font-size:10px;color:var(--muted);}
+
+  @media(max-width:380px){.score-table{font-size:11px;}.score-input{width:30px;font-size:12px;}}
+
+</style>
+
+</head>
+
+<body>
+
+ 
+
+<div class="top-bar">
+
+  <h1>⛳ NK Golf League</h1>
+
+  <div class="sync"><span class="sync-dot pending" id="syncDot"></span><span id="syncStatus">Connecting...</span></div>
+
+</div>
+
+ 
+
+<div id="app"><div class="loading">Loading...</div></div>
+
+ 
+
+<div class="bottom-nav">
+
+  <div class="nav-item active" id="nav-scorecard" onclick="setPage('scorecard')">
+
+    <div class="nav-icon">📋</div><div>Scorecard</div>
+
+  </div>
+
+  <div class="nav-item" id="nav-standings" onclick="setPage('standings')">
+
+    <div class="nav-icon">🏆</div><div>Standings</div>
+
+  </div>
+
+  <div class="nav-item" id="nav-schedule" onclick="setPage('schedule')">
+
+    <div class="nav-icon">📅</div><div>Schedule</div>
+
+  </div>
+
+</div>
+
+ 
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+ 
+
+const firebaseConfig = {
+
+  apiKey: "AIzaSyC1rfdvutuyPBCgi-fDm0zW1uTeIwcMdKc",
+
+  authDomain: "carlson-s-golf-league.firebaseapp.com",
+
+  databaseURL: "https://carlson-s-golf-league-default-rtdb.firebaseio.com",
+
+  projectId: "carlson-s-golf-league",
+
+  storageBucket: "carlson-s-golf-league.firebasestorage.app",
+
+  messagingSenderId: "428831275089",
+
+  appId: "1:428831275089:web:429b05540e3e657fcd6070"
+
+};
+
+ 
+
+const fbApp = initializeApp(firebaseConfig);
+
+const db = getDatabase(fbApp);
+
+ 
+
+// ── COURSE DATA ──
+
+const FRONT = {
+
+  label:"Front 9", rating:67.0, slope:115, par:36,
+
+  holes:[{h:1,par:4,hcp:11},{h:2,par:4,hcp:1},{h:3,par:3,hcp:15},{h:4,par:5,hcp:9},
+
+         {h:5,par:4,hcp:5},{h:6,par:4,hcp:7},{h:7,par:5,hcp:3},{h:8,par:3,hcp:13},{h:9,par:4,hcp:17}]
+
+};
+
+const BACK = {
+
+  label:"Back 9", rating:67.0, slope:115, par:34,
+
+  holes:[{h:10,par:3,hcp:16},{h:11,par:5,hcp:6},{h:12,par:4,hcp:10},{h:13,par:4,hcp:8},
+
+         {h:14,par:3,hcp:14},{h:15,par:4,hcp:2},{h:16,par:4,hcp:4},{h:17,par:4,hcp:12},{h:18,par:3,hcp:18}]
+
+};
+
+ 
+
+const EVENTS = [
+
+  {num:1,date:"Apr 20",course:BACK,matchups:[[6,9],[7,8],[4,2],[5,10],[1,3]]},
+
+  {num:2,date:"Apr 27",course:FRONT,matchups:[[4,9],[6,7],[3,10],[5,8],[1,2]]},
+
+  {num:3,date:"May 04",course:BACK,matchups:[[6,2],[8,9],[1,4],[7,10],[5,3]]},
+
+  {num:4,date:"May 11",course:FRONT,matchups:[[1,8],[2,5],[3,4],[10,6],[9,7]]},
+
+  {num:5,date:"May 18",course:BACK,matchups:[[10,4],[2,3],[1,7],[8,6],[9,5]]},
+
+  {num:6,date:"Jun 01",course:BACK,matchups:[[10,2],[7,5],[1,6],[9,3],[8,4]]},
+
+  {num:7,date:"Jun 08",course:FRONT,matchups:[[1,9],[10,8],[3,6],[4,5],[2,7]]},
+
+  {num:8,date:"Jun 15",course:BACK,matchups:[[4,7],[1,10],[3,8],[2,9],[5,6]]},
+
+  {num:9,date:"Jun 22",course:FRONT,matchups:[[8,2],[7,3],[9,10],[6,4],[1,5]]},
+
+  {num:10,date:"Jun 29",course:BACK,matchups:[[3,1],[10,5],[2,4],[8,7],[9,6]]},
+
+  {num:11,date:"Jul 13",course:BACK,matchups:[[2,1],[8,5],[10,3],[7,6],[9,4]]},
+
+  {num:12,date:"Jul 20",course:FRONT,matchups:[[3,5],[10,7],[4,1],[9,8],[2,6]]},
+
+  {num:13,date:"Jul 27",course:BACK,matchups:[[7,9],[6,10],[4,3],[5,2],[8,1]]},
+
+  {num:14,date:"Aug 03",course:FRONT,matchups:[[5,9],[6,8],[7,1],[3,2],[4,10]]},
+
+  {num:15,date:"Aug 17",course:FRONT,matchups:[[4,8],[3,9],[6,1],[5,7],[2,10]]},
+
+  {num:16,date:"Aug 24",course:BACK,matchups:[[7,2],[5,4],[6,3],[8,10],[9,1]]},
+
+  {num:17,date:"Aug 31",course:FRONT,matchups:[[6,5],[9,2],[8,3],[10,1],[7,4]]},
+
+];
+
+ 
+
+const TEAMS = {
+
+  1:[{n:"Sykes, Matthew",hcp:1},{n:"Chafee, Cameron",hcp:5},{n:"Blackledge, Max",hcp:8},{n:"Brouillard, Ben",hcp:11}],
+
+  2:[{n:"Rose, Kyle",hcp:5},{n:"Laprey, James",hcp:8},{n:"Pucillo, Fred",hcp:10},{n:"Laprey, Jimmy",hcp:18}],
+
+  3:[{n:"Fossa, Cameron",hcp:3},{n:"DONOVAN, Dan",hcp:6},{n:"Guarino, Jeff",hcp:10},{n:"Reilly, David",hcp:18}],
+
+  4:[{n:"Matt, Sub",hcp:3},{n:"Martin, Todd",hcp:7},{n:"Smith, JB Eric",hcp:11},{n:"Kelly, Sean",hcp:16}],
+
+  5:[{n:"Rose, Craig",hcp:3},{n:"Parker, John",hcp:8},{n:"Quirk, Jeff",hcp:10},{n:"Medeiros, Brad",hcp:12}],
+
+  6:[{n:"Wilson, Thomas",hcp:5},{n:"Ricci, Matt",hcp:9},{n:"Subiadur, Arys",hcp:10},{n:"Ruggieri, David",hcp:14}],
+
+  7:[{n:"Linnane, George",hcp:6},{n:"Linnane, Sean",hcp:7},{n:"Ford, John",hcp:11},{n:"McGeorge, Matthew",hcp:13}],
+
+  8:[{n:"Kitchen, Phil",hcp:4},{n:"Krause, Jeremy",hcp:8},{n:"Price, Jackson",hcp:11},{n:"Hogan, Ryan",hcp:13}],
+
+  9:[{n:"Doorley, Matt",hcp:5},{n:"Steinkamp, Rick",hcp:8},{n:"Sticca, Rick",hcp:11},{n:"Bouchard, Arthur",hcp:14}],
+
+  10:[{n:"Armentano, Bob",hcp:6},{n:"Handley, Scott",hcp:8},{n:"Samson, Cory",hcp:11},{n:"Farrell, Terrance",hcp:14}],
+
+};
+
+ 
+
+const FLIGHTS = ["A","B","C","D"];
+
+const DROP_HIGH = [0,1,1,2,2,2,3,3,4,4];
+
+ 
+
+// ── HANDICAP HELPERS ──
+
+function courseHcp(h, course) { return Math.round(h * (course.slope/113)); }
+
+function getStrokeHoles(strokes, holes) {
+
+  const ranked = [...holes].sort((a,b)=>a.hcp-b.hcp);
+
+  const s = new Set();
+
+  for(let i=0;i<Math.min(strokes,9);i++) s.add(ranked[i].h);
+
+  return s;
+
+}
+
+function diff9(gross, course) { return (gross - course.rating) * 113 / course.slope; }
+
+function computeHcp(diffs) {
+
+  if(!diffs.length) return null;
+
+  const n = Math.min(diffs.length, 10);
+
+  const recent = diffs.slice(-n);
+
+  const drop = DROP_HIGH[n-1];
+
+  const used = [...recent].sort((a,b)=>a-b).slice(0, n-drop);
+
+  return Math.max(0, Math.floor(used.reduce((s,d)=>s+d,0)/used.length * 0.90));
+
+}
+
+ 
+
+// ── STATE ──
+
+let page = "scorecard";
+
+let eventIdx = 0;
+
+let matchupIdx = 0;
+
+let standTab = "team";
+
+let schedTeam = 0;
+
+let dbData = {}; // all data from Firebase: {scores:{}, attendance:{}, activePlayers:{}}
+
+let syncTimeout = null;
+
+ 
+
+// ── FIREBASE SYNC ──
+
+const dbRef = ref(db, "league");
+
+onValue(dbRef, snap => {
+
+  dbData = snap.val() || {scores:{}, attendance:{}, activePlayers:{}};
+
+  if(!dbData.scores) dbData.scores = {};
+
+  if(!dbData.attendance) dbData.attendance = {};
+
+  if(!dbData.activePlayers) dbData.activePlayers = {};
+
+  setSyncStatus("ok","Synced");
+
+  render();
+
+});
+
+ 
+
+function setSyncStatus(state, msg) {
+
+  const dot = document.getElementById("syncDot");
+
+  const txt = document.getElementById("syncStatus");
+
+  if(dot) { dot.className = "sync-dot " + state; }
+
+  if(txt) txt.textContent = msg;
+
+}
+
+ 
+
+function saveToFirebase() {
+
+  setSyncStatus("pending","Saving...");
+
+  clearTimeout(syncTimeout);
+
+  syncTimeout = setTimeout(()=>{
+
+    set(ref(db,"league"), dbData).then(()=>{
+
+      setSyncStatus("ok","Synced");
+
+    }).catch(()=>setSyncStatus("err","Error"));
+
+  }, 600);
+
+}
+
+ 
+
+// ── SCORING ENGINE ──
+
+function computeAllResults() {
+
+  const teamStats = {};
+
+  const flightStats = {A:{},B:{},C:{},D:{}};
+
+  const matchResults = {};
+
+  for(let t=1;t<=10;t++) teamStats[t]={matchPts:0,attPts:0,total:0,played:0,results:[]};
+
+  const playerDiffs = {};
+
+ 
+
+  EVENTS.forEach((ev,ei)=>{
+
+    matchResults[ei] = {};
+
+    ev.matchups.forEach(([tA,tB],mi)=>{
+
+      const mk = `e${ei}_m${mi}`;
+
+      const course = ev.course;
+
+      const sc = dbData.scores || {};
+
+      const att = dbData.attendance || {};
+
+      const ap = dbData.activePlayers || {};
+
+      const hasData = FLIGHTS.some(fl=>course.holes.some(({h})=>sc[`${mk}_${fl}_${tA}_${h}`]!=null));
+
+      if(!hasData){ matchResults[ei][mi]=null; return; }
+
+ 
+
+      teamStats[tA].played++;
+
+      teamStats[tB].played++;
+
+      const attA = FLIGHTS.reduce((s,_,i)=>s+((att[`${mk}_att_${tA}_${i}`]!==false)?1:0),0);
+
+      const attB = FLIGHTS.reduce((s,_,i)=>s+((att[`${mk}_att_${tB}_${i}`]!==false)?1:0),0);
+
+      teamStats[tA].attPts+=attA; teamStats[tB].attPts+=attB;
+
+ 
+
+      const flPtsA=[], flPtsB=[], flightDetail=[];
+
+ 
+
+      FLIGHTS.forEach((fl,fi)=>{
+
+        const kA=`${tA}_${fi}`, kB=`${tB}_${fi}`;
+
+        const pAkey=ap[`${mk}_active_${fl}_${tA}`];
+
+        const pBkey=ap[`${mk}_active_${fl}_${tB}`];
+
+        const pA = pAkey!=null ? TEAMS[tA][pAkey] : TEAMS[tA][fi];
+
+        const pB = pBkey!=null ? TEAMS[tB][pBkey] : TEAMS[tB][fi];
+
+        if(!pA||!pB){flPtsA.push(0);flPtsB.push(0);flightDetail.push(null);return;}
+
+        if(!playerDiffs[kA]) playerDiffs[kA]={diffs:[],hcp:pA.hcp};
+
+        if(!playerDiffs[kB]) playerDiffs[kB]={diffs:[],hcp:pB.hcp};
+
+        const curA=playerDiffs[kA].hcp, curB=playerDiffs[kB].hcp;
+
+        const chA=courseHcp(curA,course), chB=courseHcp(curB,course);
+
+        const mn=Math.min(chA,chB);
+
+        const shA=getStrokeHoles(chA-mn,course.holes), shB=getStrokeHoles(chB-mn,course.holes);
+
+        let ptsA=0,ptsB=0,gA=0,gB=0;
+
+        const holeResults = course.holes.map(({h})=>{
+
+          const sA=sc[`${mk}_${fl}_${tA}_${h}`], sB=sc[`${mk}_${fl}_${tB}_${h}`];
+
+          if(sA==null||sB==null) return{h,res:null};
+
+          const iA=parseInt(sA),iB=parseInt(sB);
+
+          gA+=iA;gB+=iB;
+
+          const nA=iA-(shA.has(h)?1:0), nB=iB-(shB.has(h)?1:0);
+
+          let res;
+
+          if(nA<nB){ptsA+=1;res="A";}else if(nB<nA){ptsB+=1;res="B";}else{ptsA+=0.5;ptsB+=0.5;res="T";}
+
+          return{h,iA,iB,nA,nB,res,sA:shA.has(h),sB:shB.has(h)};
+
+        });
+
+        flPtsA.push(ptsA); flPtsB.push(ptsB);
+
+        if(!flightStats[fl][kA]) flightStats[fl][kA]={name:pA.n,team:tA,hcp:pA.hcp,pts:0,attPts:0,played:0,hcpHistory:[],allDiffs:[]};
+
+        if(!flightStats[fl][kB]) flightStats[fl][kB]={name:pB.n,team:tB,hcp:pB.hcp,pts:0,attPts:0,played:0,hcpHistory:[],allDiffs:[]};
+
+        flightStats[fl][kA].hcpHistory.push(curA);
+
+        flightStats[fl][kB].hcpHistory.push(curB);
+
+        flightStats[fl][kA].pts+=ptsA; flightStats[fl][kB].pts+=ptsB;
+
+        flightStats[fl][kA].attPts+=(att[`${mk}_att_${tA}_${fi}`]!==false)?1:0;
+
+        flightStats[fl][kB].attPts+=(att[`${mk}_att_${tB}_${fi}`]!==false)?1:0;
+
+        flightStats[fl][kA].played++; flightStats[fl][kB].played++;
+
+        if(gA>0){const d=diff9(gA,course);playerDiffs[kA].diffs.push(d);flightStats[fl][kA].allDiffs.push(d);const nh=computeHcp(playerDiffs[kA].diffs);if(nh!==null)playerDiffs[kA].hcp=nh;}
+
+        if(gB>0){const d=diff9(gB,course);playerDiffs[kB].diffs.push(d);flightStats[fl][kB].allDiffs.push(d);const nh=computeHcp(playerDiffs[kB].diffs);if(nh!==null)playerDiffs[kB].hcp=nh;}
+
+        flightDetail.push({fl,pA,pB,chA,chB,strokesA:chA-mn,strokesB:chB-mn,shA,shB,holeResults,ptsA,ptsB,
+
+          ntA:holeResults.reduce((s,r)=>r.nA!=null?s+r.nA:s,0),
+
+          ntB:holeResults.reduce((s,r)=>r.nB!=null?s+r.nB:s,0)});
+
+      });
+
+ 
+
+      const dropA=[0,1,2,3].sort((a,b)=>flPtsA[a]-flPtsA[b])[0];
+
+      const dropB=[0,1,2,3].sort((a,b)=>flPtsB[a]-flPtsB[b])[0];
+
+      let totA=0,totB=0;
+
+      [0,1,2,3].forEach(i=>{if(i!==dropA)totA+=flPtsA[i];if(i!==dropB)totB+=flPtsB[i];});
+
+      teamStats[tA].matchPts+=totA; teamStats[tB].matchPts+=totB;
+
+      teamStats[tA].total+=totA+attA; teamStats[tB].total+=totB+attB;
+
+      teamStats[tA].results.push({vs:tB,pts:totA+attA,opp:totB+attB,w:totA+attA>totB+attB,l:totA+attA<totB+attB});
+
+      teamStats[tB].results.push({vs:tA,pts:totB+attB,opp:totA+attA,w:totB+attB>totA+attA,l:totB+attB<totA+attA});
+
+      matchResults[ei][mi]={tA,tB,totA:totA+attA,totB:totB+attB,attA,attB,flPtsA,flPtsB,dropA,dropB,flightDetail};
+
+    });
+
+  });
+
+  return{teamStats,flightStats,matchResults};
+
+}
+
+ 
+
+// ── HELPERS ──
+
+function lastName(n){return n.split(",")[0];}
+
+function getScore(mk,fl,t,h){return dbData.scores[`${mk}_${fl}_${t}_${h}`]??"";}
+
+function getAtt(mk,t,i){return dbData.attendance[`${mk}_att_${t}_${i}`]!==false;}
+
+function getActiveIdx(mk,fl,t){return dbData.activePlayers[`${mk}_active_${fl}_${t}`]??FLIGHTS.indexOf(fl);}
+
+ 
+
+// ── PAGE NAVIGATION ──
+
+window.setPage = function(p){
+
+  page=p;
+
+  document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
+
+  document.getElementById("nav-"+p)?.classList.add("active");
+
+  render();
+
+};
+
+ 
+
+// ── RENDER ──
+
+function render(){
+
+  const app = document.getElementById("app");
+
+  if(!app) return;
+
+  if(page==="scorecard") app.innerHTML = renderScorecard();
+
+  else if(page==="standings") app.innerHTML = renderStandings();
+
+  else app.innerHTML = renderSchedule();
+
+  attachHandlers();
+
+}
+
+ 
+
+// ── SCORECARD PAGE ──
+
+function renderScorecard(){
+
+  const ev = EVENTS[eventIdx];
+
+  const course = ev.course;
+
+  const [tA,tB] = ev.matchups[matchupIdx];
+
+  const mk = `e${eventIdx}_m${matchupIdx}`;
+
+  const isBack = course===BACK;
+
+  const {matchResults} = computeAllResults();
+
+  const mr = matchResults[eventIdx]?.[matchupIdx];
+
+ 
+
+  let html = `<div class="page">`;
+
+ 
+
+  // Event selector
+
+  html += `<div class="card">
+
+    <div class="card-title">Select Match</div>
+
+    <label>Event</label>
+
+    <select onchange="changeEvent(this.value)" style="margin-bottom:10px">
+
+      ${EVENTS.map((ev,i)=>`<option value="${i}" ${i==eventIdx?"selected":""}>#${ev.num} — ${ev.date} <span>${ev.course===BACK?"(Back)":"(Front)"}</span></option>`).join("")}
+
+    </select>
+
+    <label>Matchup</label>
+
+    <select onchange="changeMatchup(this.value)">
+
+      ${ev.matchups.map(([a,b],i)=>`<option value="${i}" ${i==matchupIdx?"selected":""}>Team ${a} vs Team ${b}</option>`).join("")}
+
+    </select>
+
+    <div style="margin-top:8px;display:flex;align-items:center;gap:8px;">
+
+      <span class="chip ${isBack?"chip-back":"chip-front"}">${isBack?"Back 9":"Front 9"}</span>
+
+      <span style="font-size:12px;color:var(--muted)">Par ${course.par} · Rating ${course.rating} / Slope ${course.slope}</span>
+
+    </div>
+
+  </div>`;
+
+ 
+
+  // Attendance
+
+  html += `<div class="card"><div class="card-title">Attendance</div><div class="row2">`;
+
+  for(const t of [tA,tB]){
+
+    html += `<div><div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">Team ${t}</div>`;
+
+    TEAMS[t].forEach((p,i)=>{
+
+      const on = getAtt(mk,t,i);
+
+      html += `<div class="att-row">
+
+        <div class="toggle ${on?"on":""}" onclick="toggleAtt('${mk}',${t},${i})"></div>
+
+        <div><div class="att-name">${lastName(p.n)}</div><div class="att-hcp">hcp ${p.hcp}</div></div>
+
+      </div>`;
+
+    });
+
+    html += `</div>`;
+
+  }
+
+  html += `</div></div>`;
+
+ 
+
+  // Flight scorecards
+
+  const flightData = mr?.flightDetail ?? [];
+
+  FLIGHTS.forEach((fl,fi)=>{
+
+    const fd = flightData[fi];
+
+    const actAidx = getActiveIdx(mk,fl,tA);
+
+    const actBidx = getActiveIdx(mk,fl,tB);
+
+    const pA = TEAMS[tA][actAidx];
+
+    const pB = TEAMS[tB][actBidx];
+
+    const chA = fd?.chA ?? courseHcp(pA?.hcp||0,course);
+
+    const chB = fd?.chB ?? courseHcp(pB?.hcp||0,course);
+
+    const isDroppedA = mr?.dropA===fi, isDroppedB = mr?.dropB===fi;
+
+    const ptsA = fd?.ptsA??0, ptsB = fd?.ptsB??0;
+
+ 
+
+    html += `<div class="card" style="${(isDroppedA||isDroppedB)?"opacity:0.6;border:1px dashed #ccc;":""}">
+
+      <div class="flight-header">
+
+        <div class="flight-title">Flight ${fl}
+
+          ${isDroppedA?`<span class="dropped-label">T${tA} dropped</span>`:""}
+
+          ${isDroppedB?`<span class="dropped-label">T${tB} dropped</span>`:""}
+
+        </div>
+
+        <div class="flight-score">
+
+          <span class="${ptsA>ptsB?"green":ptsA<ptsB?"red":""}">${ptsA.toFixed(1)}</span>
+
+          <span style="color:var(--muted)"> – </span>
+
+          <span class="${ptsB>ptsA?"green":ptsB<ptsA?"red":""}">${ptsB.toFixed(1)}</span>
+
+        </div>
+
+      </div>`;
+
+ 
+
+    // Player selectors
+
+    html += `<div class="row2" style="margin-bottom:10px">`;
+
+    for(const [t,actidx] of [[tA,actAidx],[tB,actBidx]]){
+
+      const ch = t===tA?chA:chB;
+
+      const st = t===tA?(fd?.strokesA??0):(fd?.strokesB??0);
+
+      html += `<div>
+
+        <label>Team ${t}</label>
+
+        <select onchange="changePlayer('${mk}','${fl}',${t},this.value)" style="font-size:12px">
+
+          ${TEAMS[t].map((p,i)=>`<option value="${i}" ${i==actidx?"selected":""}>${p.n} (${p.hcp})</option>`).join("")}
+
+        </select>
+
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">Course hcp: ${ch} · Strokes: ${st}</div>
+
+      </div>`;
+
+    }
+
+    html += `</div>`;
+
+ 
+
+    // Score table
+
+    html += `<div style="overflow-x:auto"><table class="score-table">
+
+      <thead>
+
+        <tr><th class="lft">Player</th>
+
+          ${course.holes.map(hd=>`<th>${hd.h}${(fd?.shA.has(hd.h)||fd?.shB.has(hd.h))?'<span class="stroke-dot"></span>':''}</th>`).join("")}
+
+          <th>Net</th><th>Pts</th>
+
+        </tr>
+
+        <tr><th class="lft" style="color:var(--muted);font-weight:400">Par</th>
+
+          ${course.holes.map(hd=>`<th style="font-weight:400;color:var(--muted)">${hd.par}</th>`).join("")}
+
+          <th style="font-weight:400;color:var(--muted)">${course.par}</th><th></th>
+
+        </tr>
+
+      </thead><tbody>`;
+
+ 
+
+    for(const [t,side] of [[tA,"A"],[tB,"B"]]){
+
+      const act = side==="A"?pA:pB;
+
+      const sh = side==="A"?fd?.shA:fd?.shB;
+
+      const nt = side==="A"?fd?.ntA:fd?.ntB;
+
+      const pts = side==="A"?ptsA:ptsB;
+
+      html += `<tr><td class="lft" title="${act?.n}">${act?lastName(act.n):"—"}</td>`;
+
+      course.holes.forEach(hd=>{
+
+        const hr = fd?.holeResults.find(r=>r.h===hd.h);
+
+        const gross = getScore(mk,fl,t,hd.h);
+
+        const won = hr&&((side==="A"&&hr.res==="A")||(side==="B"&&hr.res==="B"));
+
+        const tied = hr?.res==="T";
+
+        const lost = hr&&((side==="A"&&hr.res==="B")||(side==="B"&&hr.res==="A"));
+
+        const cls = won?"won-cell":tied?"tied-cell":lost?"lost-cell":"";
+
+        const hasSt = sh?.has(hd.h);
+
+        html += `<td class="${cls}" style="position:relative">
+
+          <input class="score-input ${hasSt?"has-stroke":""}" type="number" min="1" max="15"
+
+            value="${gross}" data-mk="${mk}" data-fl="${fl}" data-t="${t}" data-h="${hd.h}"
+
+            onchange="scoreChanged(this)" inputmode="numeric"/>
+
+        </td>`;
+
+      });
+
+      html += `<td style="font-weight:600">${nt||"—"}</td><td style="font-weight:600">${pts.toFixed(1)}</td></tr>`;
+
+    }
+
+    html += `</tbody></table></div></div>`;
+
+  });
+
+ 
+
+  // Summary
+
+  if(mr){
+
+    html += `<div class="card"><div class="card-title">Match Summary</div>`;
+
+    FLIGHTS.forEach((fl,i)=>{
+
+      const dA=mr.dropA===i, dB=mr.dropB===i;
+
+      const pa=mr.flPtsA[i], pb=mr.flPtsB[i];
+
+      html += `<div class="summary-row" style="${(dA||dB)?"opacity:0.4;text-decoration:line-through":""}">
+
+        <div class="summary-label">Flight ${fl}${(dA||dB)?' (dropped)':''}</div>
+
+        <div class="summary-pts">
+
+          <span class="${pa>pb?"green":pa<pb?"red":""}">${pa.toFixed(1)}</span>
+
+          <span style="color:var(--muted)"> – </span>
+
+          <span class="${pb>pa?"green":pb<pa?"red":""}">${pb.toFixed(1)}</span>
+
+        </div>
+
+      </div>`;
+
+    });
+
+    const totA=mr.totA-mr.attA, totB=mr.totB-mr.attB;
+
+    html += `<div class="summary-row"><div class="summary-label">Match pts (top 3)</div>
+
+      <div class="summary-pts">${totA.toFixed(1)} – ${totB.toFixed(1)}</div></div>`;
+
+    html += `<div class="summary-row"><div class="summary-label">Attendance</div>
+
+      <div class="summary-pts">+${mr.attA} – +${mr.attB}</div></div>`;
+
+    html += `<div class="total-row">
+
+      <div class="total-label">Total</div>
+
+      <div style="display:flex;gap:20px">
+
+        <div><div style="font-size:11px;color:var(--green-text)">Team ${tA}</div>
+
+          <div class="total-pts ${mr.totA>mr.totB?"green":mr.totA<mr.totB?"red":""}">${mr.totA.toFixed(1)}</div></div>
+
+        <div><div style="font-size:11px;color:var(--green-text)">Team ${tB}</div>
+
+          <div class="total-pts ${mr.totB>mr.totA?"green":mr.totB<mr.totA?"red":""}">${mr.totB.toFixed(1)}</div></div>
+
+      </div>
+
+    </div></div>`;
+
+  }
+
+ 
+
+  html += `</div>`;
+
+  return html;
+
+}
+
+ 
+
+// ── STANDINGS PAGE ──
+
+function renderStandings(){
+
+  const {teamStats,flightStats} = computeAllResults();
+
+  const rankCls = i=>i===0?"rank-g":i===1?"rank-s":i===2?"rank-b":"";
+
+ 
+
+  let html = `<div class="page">
+
+    <div class="stand-tabs">
+
+      ${[["team","Team"],["ALL","All"],["A","Flt A"],["B","Flt B"],["C","Flt C"],["D","Flt D"]].map(([id,lbl])=>
+
+        `<div class="stab ${standTab===id?"active":""}" onclick="changeStandTab('${id}')">${lbl}</div>`).join("")}
+
+    </div>`;
+
+ 
+
+  if(standTab==="team"){
+
+    const rows = Object.entries(teamStats).map(([t,s])=>({team:parseInt(t),...s})).sort((a,b)=>b.total-a.total);
+
+    html += `<div class="card"><div class="card-title">Team Standings</div><div style="overflow-x:auto">
+
+      <table class="stand"><thead><tr>
+
+        <th class="L">#</th><th class="L">Team</th><th>Played</th><th>Match</th><th>Att</th><th>Total</th><th>Avg</th>
+
+      </tr></thead><tbody>`;
+
+    rows.forEach((r,i)=>{
+
+      html += `<tr>
+
+        <td class="${rankCls(i)}">${i+1}</td>
+
+        <td class="L" style="font-weight:600">Team ${r.team}</td>
+
+        <td>${r.played}</td><td>${r.matchPts.toFixed(1)}</td><td>${r.attPts}</td>
+
+        <td style="font-weight:700">${r.total.toFixed(1)}</td>
+
+        <td style="color:var(--muted)">${r.played>0?(r.total/r.played).toFixed(1):"—"}</td>
+
+      </tr>`;
+
+    });
+
+    html += `</tbody></table></div></div>`;
+
+  } else {
+
+    const buildRows = (fl) => {
+
+      if(fl==="ALL"){
+
+        const c={};
+
+        FLIGHTS.forEach(f=>Object.entries(flightStats[f]||{}).forEach(([,r])=>{
+
+          const k=`${r.team}-${r.name}`;
+
+          if(!c[k]) c[k]={...r,flight:f,pts:0,attPts:0,played:0,hcpHistory:[],allDiffs:[]};
+
+          c[k].pts+=r.pts;c[k].attPts+=r.attPts;c[k].played+=r.played;
+
+          c[k].hcpHistory=[...c[k].hcpHistory,...(r.hcpHistory||[])];
+
+          c[k].allDiffs=[...c[k].allDiffs,...(r.allDiffs||[])];
+
+        }));
+
+        return Object.values(c).sort((a,b)=>b.pts-a.pts);
+
+      }
+
+      return Object.values(flightStats[fl]||{}).sort((a,b)=>b.pts-a.pts);
+
+    };
+
+ 
+
+    const rows = buildRows(standTab);
+
+    html += `<div class="card"><div class="card-title">${standTab==="ALL"?"All Flights":"Flight "+standTab}</div>
+
+      <div style="overflow-x:auto"><table class="stand"><thead><tr>
+
+        <th class="L">#</th><th class="L">Player</th><th>T</th>
+
+        ${standTab==="ALL"?'<th>Flt</th>':""}
+
+        <th>Start</th><th>Curr</th><th>Avg</th><th>Wk</th>
+
+        <th>Played</th><th>Pts</th><th>Att</th><th>Total</th>
+
+      </tr></thead><tbody>`;
+
+    rows.forEach((r,i)=>{
+
+      const hist=r.hcpHistory||[];
+
+      const avg=hist.length?(hist.reduce((s,h)=>s+h,0)/hist.length):null;
+
+      const curr=r.allDiffs?.length?computeHcp(r.allDiffs):r.hcp;
+
+      html += `<tr>
+
+        <td class="${rankCls(i)}">${i+1}</td>
+
+        <td class="L" style="font-weight:600">${lastName(r.name)}</td>
+
+        <td>${r.team}</td>
+
+        ${standTab==="ALL"?`<td><span class="pill" style="background:var(--green-light);color:var(--green-text)">${r.flight}</span></td>`:""}
+
+        <td style="color:var(--muted)">${r.hcp}</td>
+
+        <td style="font-weight:600">${curr}</td>
+
+        <td>${avg!==null?`<span class="pill">${avg.toFixed(1)}</span>`:"—"}</td>
+
+        <td class="hcp-hist">${hist.join("→")||"—"}</td>
+
+        <td>${r.played}</td><td>${r.pts.toFixed(1)}</td><td>${r.attPts}</td>
+
+        <td style="font-weight:700">${(r.pts+r.attPts).toFixed(1)}</td>
+
+      </tr>`;
+
+    });
+
+    html += `</tbody></table></div></div>`;
+
+  }
+
+  html += `</div>`;
+
+  return html;
+
+}
+
+ 
+
+// ── SCHEDULE PAGE ──
+
+function renderSchedule(){
+
+  const {teamStats,matchResults} = computeAllResults();
+
+  const teamRows = Object.entries(teamStats).map(([t,s])=>({team:parseInt(t),...s})).sort((a,b)=>b.total-a.total);
+
+ 
+
+  let html = `<div class="page">
+
+    <div class="stand-tabs">
+
+      <div class="stab ${schedTeam===0?"active":""}" onclick="changeSchedTeam(0)">All</div>
+
+      ${[1,2,3,4,5,6,7,8,9,10].map(t=>`<div class="stab ${schedTeam===t?"active":""}" onclick="changeSchedTeam(${t})">T${t}</div>`).join("")}
+
+    </div>`;
+
+ 
+
+  // Records card
+
+  html += `<div class="card"><div class="card-title">Team Records</div><div style="overflow-x:auto">
+
+    <table class="stand"><thead><tr>
+
+      <th class="L">#</th><th class="L">Team</th><th>W</th><th>L</th><th>T</th><th>Pts+</th><th>Diff</th>
+
+    </tr></thead><tbody>`;
+
+  teamRows.forEach((r,i)=>{
+
+    const w=r.results.filter(x=>x.w).length;
+
+    const l=r.results.filter(x=>x.l).length;
+
+    const t=r.results.filter(x=>!x.w&&!x.l).length;
+
+    const pf=r.results.reduce((s,x)=>s+x.pts,0);
+
+    const pa=r.results.reduce((s,x)=>s+x.opp,0);
+
+    const diff=pf-pa;
+
+    html += `<tr>
+
+      <td class="${i===0?"rank-g":i===1?"rank-s":i===2?"rank-b":""}">${i+1}</td>
+
+      <td class="L" style="font-weight:600">Team ${r.team}</td>
+
+      <td class="green">${w}</td><td class="red">${l}</td><td class="amber">${t}</td>
+
+      <td>${pf.toFixed(1)}</td>
+
+      <td style="font-weight:600;color:${diff>=0?"var(--green-text)":"var(--red-text)"}">
+
+        ${diff>=0?"+":""}${diff.toFixed(1)}</td>
+
+    </tr>`;
+
+  });
+
+  html += `</tbody></table></div></div>`;
+
+ 
+
+  // Schedule
+
+  html += `<div class="card"><div class="card-title">Schedule & Results</div>`;
+
+  EVENTS.forEach((ev,ei)=>{
+
+    const filtered = ev.matchups.filter(([ta,tb])=>schedTeam===0||ta===schedTeam||tb===schedTeam);
+
+    if(!filtered.length) return;
+
+    html += `<div class="section-divider">#${ev.num} · ${ev.date} · <span class="${ev.course===BACK?"chip-back":"chip-front"}" style="font-size:10px;padding:1px 6px;border-radius:10px">${ev.course===BACK?"Back":"Front"}</span></div>`;
+
+    ev.matchups.forEach(([ta,tb],mi)=>{
+
+      if(schedTeam&&ta!==schedTeam&&tb!==schedTeam) return;
+
+      const r = matchResults[ei]?.[mi];
+
+      html += `<div class="sched-item">
+
+        <div class="sched-top">
+
+          <div class="sched-teams">Team ${ta} vs Team ${tb}</div>
+
+          <div class="sched-date">${ev.date}</div>
+
+        </div>
+
+        <div class="sched-pts">`;
+
+      if(r){
+
+        html += `<span class="${r.totA>r.totB?"result-win":"result-loss"}">T${ta}: ${r.totA.toFixed(1)}</span>
+
+          <span style="color:var(--muted)"> · </span>
+
+          <span class="${r.totB>r.totA?"result-win":"result-loss"}">T${tb}: ${r.totB.toFixed(1)}</span>
+
+          <span style="margin-left:8px;font-size:11px;color:var(--muted)">${r.totA>r.totB?`T${ta} wins`:r.totB>r.totA?`T${tb} wins`:"Tie"}</span>`;
+
+      } else {
+
+        html += `<span class="result-upcoming">Upcoming</span>`;
+
+      }
+
+      html += `</div></div>`;
+
+    });
+
+  });
+
+  html += `</div></div>`;
+
+  return html;
+
+}
+
+ 
+
+// ── EVENT HANDLERS ──
+
+function attachHandlers(){
+
+  // Score inputs use onchange inline, but we need to prevent scroll on number inputs
+
+  document.querySelectorAll('input[type=number]').forEach(el=>{
+
+    el.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+
+    el.addEventListener('focus',function(){this.select();});
+
+  });
+
+}
+
+ 
+
+window.changeEvent = v=>{ eventIdx=parseInt(v); matchupIdx=0; render(); };
+
+window.changeMatchup = v=>{ matchupIdx=parseInt(v); render(); };
+
+window.changeStandTab = v=>{ standTab=v; render(); };
+
+window.changeSchedTeam = v=>{ schedTeam=parseInt(v); render(); };
+
+ 
+
+window.toggleAtt = (mk,t,i)=>{
+
+  if(!dbData.attendance) dbData.attendance={};
+
+  const k=`${mk}_att_${t}_${i}`;
+
+  dbData.attendance[k] = dbData.attendance[k]===false ? true : false;
+
+  saveToFirebase();
+
+  render();
+
+};
+
+ 
+
+window.changePlayer = (mk,fl,t,idx)=>{
+
+  if(!dbData.activePlayers) dbData.activePlayers={};
+
+  dbData.activePlayers[`${mk}_active_${fl}_${t}`]=parseInt(idx);
+
+  saveToFirebase();
+
+  render();
+
+};
+
+ 
+
+window.scoreChanged = (el)=>{
+
+  if(!dbData.scores) dbData.scores={};
+
+  const {mk,fl,t,h} = el.dataset;
+
+  const v = el.value.trim();
+
+  if(v==="") { delete dbData.scores[`${mk}_${fl}_${t}_${h}`]; }
+
+  else { dbData.scores[`${mk}_${fl}_${t}_${h}`] = parseInt(v)||null; }
+
+  saveToFirebase();
+
+  render();
+
+};
+
+ 
+
+</script>
+
+</body>
+
+</html>
+
